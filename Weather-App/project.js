@@ -6,7 +6,7 @@ const dis = document.querySelector("#dis");
 btn.addEventListener("click", async() => {
     btn.disabled = true;
     let city = input.value;
-    dis.innerText = "Fetching Weather....";
+    dis.innerHTML = "Fetching Weather....";
     // Geocoding API URL....
     let url = `https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=5&language=en&format=json`;
 
@@ -14,7 +14,7 @@ btn.addEventListener("click", async() => {
     let data = await response.json();
 
     if(!data.results){                         // If data.results does NOT exists....
-        dis.innerText = "City not found";
+        dis.innerHTML = "City not found";
         btn.disabled = false;
         return;
     }
@@ -31,14 +31,26 @@ btn.addEventListener("click", async() => {
 
     let output = "";
 
-    // Current Data....
-    output += `
-    Temperature : ${actual.current.temperature_2m}
-    Humidity : ${actual.current.relative_humidity_2m}
-    Wind Speed : ${actual.current.wind_speed_10m}
-    `;
+    // // Current Data....
+    // output += `
+    // Temperature : ${actual.current.temperature_2m}
+    // Humidity : ${actual.current.relative_humidity_2m}
+    // Wind Speed : ${actual.current.wind_speed_10m}
+    // `;
 
-    // Hourly Data....
+    output += `
+    <div class="current-card">
+        <h2>🌤️ Current Weather</h2>
+        <p>🌡️ <strong>Temperature:</strong> ${actual.current.temperature_2m}°C</p>
+        <p>💧 <strong>Humidity:</strong> ${actual.current.relative_humidity_2m}%</p>
+        <p>💨 <strong>Wind Speed:</strong> ${actual.current.wind_speed_10m} km/h</p>
+    </div>
+
+    <h2 class="hour-title">🕒 24 Hour Forecast</h2>
+    `;
+    output += `<div class="hour-container">`;
+
+    // // Hourly Data....
     for (let i=0; i<24; i++){    
         let date = new Date(actual.hourly.time[i]);
         let hour = date.getHours();
@@ -47,14 +59,24 @@ btn.addEventListener("click", async() => {
         let ampm = hour >= 12 ? "PM" : "AM";           // Ternary Operator....
         let timeString = `${newHour} ${ampm}`;
 
+        // output += `
+        // Time : ${timeString}
+        // Temperature : ${actual.hourly.temperature_2m[i]}
+        // Humidity : ${actual.hourly.relative_humidity_2m[i]}
+        // Wind Speed : ${actual.hourly.wind_speed_10m[i]}
+        // `;
+
         output += `
-        Time : ${timeString}
-        Temperature : ${actual.hourly.temperature_2m[i]}
-        Humidity : ${actual.hourly.relative_humidity_2m[i]}
-        Wind Speed : ${actual.hourly.wind_speed_10m[i]}
+        <div class="hour-card">
+            <h3>🕒 ${timeString}</h3>
+            <p>🌡️ <strong>Temperature:</strong> ${actual.hourly.temperature_2m[i]}°C</p>
+            <p>💧 <strong>Humidity:</strong> ${actual.hourly.relative_humidity_2m[i]}%</p>
+            <p>💨 <strong>Wind Speed:</strong> ${actual.hourly.wind_speed_10m[i]} km/h</p>
+        </div>
         `;
     }
-    dis.innerText = output;
+    output += `</div>`;
+    dis.innerHTML = output;
     btn.disabled = false;
     
 });
